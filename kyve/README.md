@@ -7,7 +7,7 @@
 |Directory|`.kyve`|
 |ENV namespace|`KYVED`|
 |Repository|`https://github.com/KYVENetwork/chain`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.49-kyve-v2.2.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-kyve-v2.2.0`|
 
 ## Examples
 
