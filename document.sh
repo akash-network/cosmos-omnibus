@@ -2,7 +2,7 @@
 
 set -e
 
-OMNIBUS_IMAGE="cosmos-omnibus:v1.2.49"
+OMNIBUS_IMAGE="cosmos-omnibus:v1.2.50"
 
 if [ "$#" -gt 0 ]; then
   DIRS="$@"
