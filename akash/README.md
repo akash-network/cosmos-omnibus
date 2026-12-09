@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-|Version|`v2.3.0`|
+|Version|`v2.4.0`|
 |Binary|`akash`|
 |Directory|`.akash`|
 |ENV namespace|`AKASH`|
 |Repository|`https://github.com/akash-network/node`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-akash-v2.3.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-akash-v2.4.0`|
 
 ## Examples
 
