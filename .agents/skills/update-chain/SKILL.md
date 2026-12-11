@@ -1,6 +1,6 @@
 ---
 name: update-chain
-description: Update a cosmos-omnibus chain/project to a new upstream version - finds the latest release, checks Go/binary requirements, runs update-project-version.sh, commits, opens the PR and merges into the local release branch. Use for "update <chain>", "bump <chain> to vX", "new <chain> release".
+description: Update a cosmos-omnibus chain/project to a new upstream version - finds the latest release, checks Go/binary requirements, runs update-project-version.sh, commits, opens the PR and waits for its CI to pass. Use for "update <chain>", "bump <chain> to vX", "new <chain> release".
 argument-hint: <project> [version]
 ---
 
@@ -21,12 +21,12 @@ Ask before anything outward-facing (push, PR creation, merging). Everything else
 - Parse `owner/repo` from `REPOSITORY` (strip `.git`).
 - If no version was given: `gh release list -R owner/repo --exclude-drafts --exclude-pre-releases --limit 5`. Fall back to `git ls-remote --tags --refs <REPOSITORY>` sorted by version if the project doesn't use GitHub releases. Ignore rc/beta/alpha tags.
 - If the target equals the current `VERSION`, report "already up to date" and stop.
-- Skim the release notes (`gh release view <tag> -R owner/repo`) and flag anything relevant to building/running: Go version changes, build changes, new binary asset names, required migrations or upgrade heights. Summarise briefly for the user.
+- Skim the release notes (`gh release view <tag> -R owner/repo`) and flag anything relevant to building/running: Go version changes, build changes, new binary asset names, required migrations or upgrade heights, and operator notes (e.g. `app.toml`/`config.toml` settings to change, snapshot restores). Summarise briefly for the user.
 
 ## 3. Check build requirements
 - **Source builds:** fetch `go.mod` at the new tag (respect `BUILD_PATH` if set):
   `gh api "repos/owner/repo/contents/<BUILD_PATH>/go.mod?ref=<tag>" -H "Accept: application/vnd.github.raw"`
-  Compare the `go` (and `toolchain`) directive's major.minor with `GOLANG_VERSION`. If upstream needs newer Go, set `GOLANG_VERSION: "<major.minor>"` in `<project>/build.yml` (add the arg if it was relying on the Dockerfile default and the default is too old).
+  Compare the `go` directive's major.minor with `GOLANG_VERSION`. The `go` directive is the minimum required version and is what decides this. The `toolchain` line is only upstream's preferred compiler: the official `golang` build image sets `GOTOOLCHAIN=local`, so it is not enforced. Mention it to the user if it's newer, but don't bump for it. If upstream needs newer Go, set `GOLANG_VERSION: "<major.minor>"` in `<project>/build.yml` (add the arg if it was relying on the Dockerfile default and the default is too old).
 - **Binary builds:** compute the new `BINARY_URL` (old URL with the version swapped) and check it exists: `curl -sIL -o /dev/null -w '%{http_code}' <url>` should be `200`. If the asset name changed, find the right one from the release assets and update `BINARY_URL`/`BINARY_ZIP_PATH` by hand after the script runs.
 
 ## 4. Branch and update
@@ -49,16 +49,21 @@ Run it in the background; it can take a long time.
 ## 6. Commit
 Title format is `Update <Name> to <version>`. Reuse the display name from history: `git log -1 --format=%s -- <project>/build.yml` (e.g. `CosmosHub`, `Akash`, `Tx` for coreum). Commit everything as one commit.
 
-## 7. Push, PR, release branch (confirm first)
+## 7. Push and PR (confirm first)
 After the user confirms:
 ```bash
 git push -u origin update-<project>-<version>
 gh pr create -R akash-network/cosmos-omnibus --base master --head "${FORK_OWNER}:$(git branch --show-current)" --title "Update <Name> to <version>" --body ""
 ```
-Do **not** merge the PR. PRs get squash-merged into master at final release time (see `/update-docs`).
+Do **not** merge the PR. PRs get squash-merged into master at final release time (see `/release`).
 
-Then merge into the local release branch. Release branches are **local only, never pushed**.
-- The current release branch is the highest local `release-vX.Y.Z` that has no `vX.Y.Z` tag yet. If none exists, offer to run `/release` to create one.
-- `git switch release-vX.Y.Z && git merge --no-ff update-<project>-<version>` (keep git's default message: `Merge branch 'update-…' into release-vX.Y.Z`).
+## 8. Wait for CI
+`test.yml` builds and version-checks the changed project on the PR. Watch it in the background:
+```bash
+gh pr checks <pr-number> -R akash-network/cosmos-omnibus --watch --interval 30
+```
+The checks can take a few seconds to register after the PR opens. If `build (<project>)` fails, show the relevant error from `gh run view -R akash-network/cosmos-omnibus <run-id> --log-failed`, fix it on the update branch and push again.
 
-Finish by telling the user the PR URL and that the next step is `/release` to cut an RC.
+Don't touch the release branch from this skill. `/release-candidate` picks up every open update PR whose CI has passed.
+
+Finish by telling the user the PR URL and the CI result. The next step is either another `/update-chain`, or `/release-candidate` once all the chains for this release are ready.

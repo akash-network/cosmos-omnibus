@@ -23,12 +23,12 @@ Docker images and Akash/Docker Compose examples for running Cosmos SDK nodes. On
 - `origin/master` is usually stale, so don't use it.
 
 ## Workflow
-Skills in `.agents/skills/` cover each step: `update-chain`, `release` and `update-docs`. `.claude/skills` is a symlink to that directory, and `CLAUDE.md` just imports this file.
+Skills in `.agents/skills/` cover each stage: `update-chain` (one chain → PR, waits for CI), `release-candidate` (release branch, RC tag, pre-release images on PRs) and `release` (final release and docs). `.claude/skills` is a symlink to that directory, and `CLAUDE.md` just imports this file.
 
-- **Chain update:** branch `update-<project>-<version>` from `upstream/master`. Commit `Update <Name> to <version>`. Open a PR to master with an empty body. Merge the branch into the local release branch with `--no-ff`.
+- **Chain update:** branch `update-<project>-<version>` from `upstream/master`. Commit `Update <Name> to <version>`. Open a PR to master with an empty body. Done once the PR's CI passes; several chains can be updated before the next RC.
 - **Release branches:** `release-vX.Y.Z` are local only and never pushed.
-- **RCs:** lightweight tag `vX.Y.Z-rcN` on the release branch. Push the tag only. Any `v*` tag push runs `publish.yml`, which builds every project.
-- **Final release:** squash-merge the update PRs (the repo only allows squash), then `gh release create -R akash-network/cosmos-omnibus vX.Y.Z --target <master sha> --generate-notes`. That tags master and publishes.
+- **RCs:** `/release-candidate` continues the open release branch, or starts one by bumping the patch of the latest release. It merges every open chain-update PR with passing CI into it (`--no-ff`). Then it pushes a lightweight tag `vX.Y.Z-rcN`, only the tag. Any `v*` tag push runs `publish.yml`, which builds every project. After publish, each PR's description gets a `Pre-release image:` line with its `vX.Y.Z-rcN-<project>-<version>` image, which is replaced on each new RC.
+- **Final release (`/release`):** squash-merge the update PRs (the repo only allows squash), then `gh release create -R akash-network/cosmos-omnibus vX.Y.Z --target <master sha> --generate-notes`. That tags master and publishes.
 - **Docs:** after the release, branch `update-docs-vX.Y.Z`, run `bump-omnibus-version.sh` + `document.sh`, then open the PR `Update docs to vX.Y.Z [skip ci]`.
 
 ## CI
