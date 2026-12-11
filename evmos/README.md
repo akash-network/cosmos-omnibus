@@ -7,7 +7,7 @@
 |Directory|`.evmosd`|
 |ENV namespace|`EVMOSD`|
 |Repository|`https://github.com/evmos/evmos`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-evmos-v20.0.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-evmos-v20.0.0`|
 
 ## Examples
 
@@ -19,16 +19,3 @@
 The [Cosmos Chain Registry](https://github.com/cosmos/chain-registry) publishes [up to date chain info](https://raw.githubusercontent.com/cosmos/chain-registry/master/evmos/chain.json) for Evmos.
 
 This will be used automatically unless overridden with the `CHAIN_JSON` variable (use `0` to disable).
-
-## Polkachu Chain Services
-
-[Polkachu's Chain Services](https://www.polkachu.com/networks/evmos) make bootstrapping a node extremely easy. They provide live peers, seeds, statesync, addrbooks and pruned snapshots among other features.
-
-The following configuration is available for Evmos nodes. [See the documentation](../README.md#polkachu-services) for more information.
-
-|Variable|Value|
-|---|---|
-|`P2P_POLKACHU`|`1`|
-|`P2P_SEEDS_POLKACHU`|`1`|
-|`P2P_PEERS_POLKACHU`|`1`|
-|`ADDRBOOK_POLKACHU`|`1`|

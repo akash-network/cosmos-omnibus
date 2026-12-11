@@ -7,7 +7,7 @@
 |Directory|`.osmosisd`|
 |ENV namespace|`OSMOSISD`|
 |Repository|`https://github.com/osmosis-labs/osmosis`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-osmosis-v32.0.4`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-osmosis-v32.0.4`|
 
 ## Examples
 

@@ -7,7 +7,7 @@
 |Directory|`.persistenceCore`|
 |ENV namespace|`PERSISTENCECORE`|
 |Repository|`https://github.com/persistenceOne/persistenceCore`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-persistence-v10.3.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-persistence-v10.3.0`|
 
 ## Examples
 
