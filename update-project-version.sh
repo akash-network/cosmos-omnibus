@@ -41,11 +41,12 @@ ALL_SUCCESSFUL=true
 cleanup() {
   if [[ ${#TEMP_FILES[@]} -gt 0 ]]; then
     for temp_file in "${TEMP_FILES[@]}"; do
-      [[ -f "$temp_file" ]] && rm -f "$temp_file"
+      rm -f "$temp_file"
     done
   fi
-  # Clean up any leftover .bak files
-  find . \( -name "*.bak" -o -name "*.backup" -o -name "*.tmp.$$" \) -print0 2>/dev/null | xargs -0 rm -f 2>/dev/null || true
+  # Only remove temp files created by this run (suffixed with this script's PID)
+  find . -path ./.git -prune -o -type f -name "*.tmp.$$" -exec rm -f {} + 2>/dev/null || true
+  return 0
 }
 
 trap cleanup EXIT
@@ -170,8 +171,23 @@ fi
 
 # --- 5. Root README.md (project table) ---
 if [[ -f "./README.md" ]]; then
-  safe_sed "./README.md" \
-    "/\[${PROJECT_NAME}\]/s/${OLD_ESCAPED}/${NEW_VERSION}/g"
+  if [[ "$PROJECT_NAME" == "akash" ]]; then
+    # Akash is also used in the generic image example near the top of the README
+    safe_sed "./README.md" \
+      "/\[${PROJECT_NAME}\]/s/${OLD_ESCAPED}/${NEW_VERSION}/g" \
+      "/BINARY_URL=.*akash-network\/node/s/${OLD_ESCAPED}/${NEW_VERSION}/g" \
+      "/BINARY_ZIP_PATH=/s/akash-${OLD_ESCAPED}/akash-${NEW_VERSION}/g"
+  else
+    safe_sed "./README.md" \
+      "/\[${PROJECT_NAME}\]/s/${OLD_ESCAPED}/${NEW_VERSION}/g"
+  fi
+fi
+
+# --- 6. Akash only: templates and examples use the Akash image ---
+if [[ "$PROJECT_NAME" == "akash" ]]; then
+  while IFS= read -r file; do
+    safe_sed "$file" "s/-akash-${OLD_ESCAPED}/-akash-${NEW_VERSION}/g"
+  done < <(grep -rlF -- "-akash-${OLD_VERSION}" _templates _examples 2>/dev/null | sort)
 fi
 
 echo ""
