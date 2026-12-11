@@ -23,10 +23,11 @@ Tags are lightweight (`git tag <name>`, not `-a`).
 Use open PRs, not local branches. Old local `update-*` branches were squash-merged into master, so git never sees them as merged.
 ```bash
 gh pr list -R akash-network/cosmos-omnibus --state open --json number,title,headRefName,headRepositoryOwner \
-  --jq ".[] | select(.headRepositoryOwner.login == \"${FORK_OWNER}\" and (.headRefName | startswith(\"update-\")) and (.headRefName | startswith(\"update-docs-\") | not))"
+  --jq ".[] | select(.headRepositoryOwner.login == \"${FORK_OWNER}\" and (.title | test(\"^Update .+ to \")) and (.title | startswith(\"Update docs\") | not))"
 ```
+Chain-update PRs are titled `Update <Name> to <version>`. Filter on the title, not the branch name: other branches can start with `update-` too (e.g. a skills change).
 - Check each PR's CI: `gh pr checks <number> -R akash-network/cosmos-omnibus`. Include only PRs whose checks have passed. List any that are pending or failing and leave them out.
-- Any other open PR that isn't a chain update (e.g. skills/docs changes) is not part of the RC. Ignore it unless the user asks.
+- Any other open PR that isn't a chain update (e.g. skills/docs changes, `Remove <Name>` PRs) is not part of the RC. Ignore it unless the user asks.
 
 ## 3. Merge
 For each PR branch, in PR-number order:
@@ -53,6 +54,7 @@ git push upstream <next>-rcN
 ## 5. Follow the publish run
 - `gh run list -R akash-network/cosmos-omnibus --workflow publish.yml --limit 1` to get the run ID (wait a few seconds after pushing), then watch it in the background (`gh run watch -R akash-network/cosmos-omnibus <id> --exit-status`).
 - On failure, show the failed jobs (`gh run view -R akash-network/cosmos-omnibus <id> --log-failed`, trimmed to the relevant error) and stop. Don't touch the PR descriptions.
+- If the only failures are transient infrastructure errors, rerun just those jobs with `gh run rerun -R akash-network/cosmos-omnibus <id> --failed` and keep watching. These look like Docker Hub `failed to fetch oauth token`, `DeadlineExceeded`, or registry timeouts, usually in jobs for chains that weren't touched. Real build errors in a chain's own build steps should go to the user instead.
 
 ## 6. Update PR descriptions
 After publish succeeds, update every chain-update PR in the release branch, not just the ones merged this time. The image is
