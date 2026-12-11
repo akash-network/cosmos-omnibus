@@ -19,7 +19,7 @@ Docker images and Akash/Docker Compose examples for running Cosmos SDK nodes. On
 
 ## Remotes
 - `upstream` is `akash-network/cosmos-omnibus`, the real repo. Base branches on `upstream/master` and push tags here. Releases, PRs and Actions runs live here, so pass `-R akash-network/cosmos-omnibus` to `gh`; no default repo is set.
-- `origin` is the maintainer's fork, which update and docs branches are pushed to. PRs are opened from it with `--head "$FORK_OWNER:<branch>"`, where `FORK_OWNER=$(gh repo view "$(git remote get-url origin)" --json owner --jq .owner.login)` (currently `eco-stake`).
+- `origin` is the maintainer's fork, which update and docs branches are pushed to. PRs are opened from it with `--head "${FORK_OWNER}:<branch>"`, where `FORK_OWNER=$(gh repo view "$(git remote get-url origin)" --json owner --jq .owner.login)` (currently `eco-stake`).
 - `origin/master` is usually stale, so don't use it.
 
 ## Workflow

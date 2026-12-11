@@ -53,7 +53,7 @@ Title format is `Update <Name> to <version>`. Reuse the display name from histor
 After the user confirms:
 ```bash
 git push -u origin update-<project>-<version>
-gh pr create -R akash-network/cosmos-omnibus --base master --head "$FORK_OWNER:$(git branch --show-current)" --title "Update <Name> to <version>" --body ""
+gh pr create -R akash-network/cosmos-omnibus --base master --head "${FORK_OWNER}:$(git branch --show-current)" --title "Update <Name> to <version>" --body ""
 ```
 Do **not** merge the PR. PRs get squash-merged into master at final release time (see `/update-docs`).
 

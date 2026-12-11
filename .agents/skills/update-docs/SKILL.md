@@ -45,7 +45,7 @@ git switch -c update-docs-vX.Y.Z upstream/master
 ```bash
 git commit -am "Update docs to vX.Y.Z [skip ci]"
 git push -u origin update-docs-vX.Y.Z
-gh pr create -R akash-network/cosmos-omnibus --base master --head "$FORK_OWNER:$(git branch --show-current)" --title "Update docs to vX.Y.Z [skip ci]" --body ""
+gh pr create -R akash-network/cosmos-omnibus --base master --head "${FORK_OWNER}:$(git branch --show-current)" --title "Update docs to vX.Y.Z [skip ci]" --body ""
 ```
 Ask whether to squash-merge it now (`gh pr merge -R akash-network/cosmos-omnibus <number> --squash`). `[skip ci]` means there are no checks to wait for.
 
