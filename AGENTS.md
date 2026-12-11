@@ -17,13 +17,18 @@ Docker images and Akash/Docker Compose examples for running Cosmos SDK nodes. On
 - `./bump-omnibus-version.sh <vX.Y.Z>` bumps the omnibus version in `document.sh` and every image reference.
 - `./document.sh [dirs…]` regenerates project docs (needs `yq`, `jq`, network).
 
+## Remotes
+- `upstream` is `akash-network/cosmos-omnibus`, the real repo. Base branches on `upstream/master` and push tags here. Releases, PRs and Actions runs live here, so pass `-R akash-network/cosmos-omnibus` to `gh`; no default repo is set.
+- `origin` is the maintainer's fork, which update and docs branches are pushed to. PRs are opened from it with `--head "$FORK_OWNER:<branch>"`, where `FORK_OWNER=$(gh repo view "$(git remote get-url origin)" --json owner --jq .owner.login)` (currently `eco-stake`).
+- `origin/master` is usually stale, so don't use it.
+
 ## Workflow
 Skills in `.agents/skills/` cover each step: `update-chain`, `release` and `update-docs`. `.claude/skills` is a symlink to that directory, and `CLAUDE.md` just imports this file.
 
-- **Chain update:** branch `update-<project>-<version>` from `origin/master`. Commit `Update <Name> to <version>`. Open a PR to master with an empty body. Merge the branch into the local release branch with `--no-ff`.
+- **Chain update:** branch `update-<project>-<version>` from `upstream/master`. Commit `Update <Name> to <version>`. Open a PR to master with an empty body. Merge the branch into the local release branch with `--no-ff`.
 - **Release branches:** `release-vX.Y.Z` are local only and never pushed.
 - **RCs:** lightweight tag `vX.Y.Z-rcN` on the release branch. Push the tag only. Any `v*` tag push runs `publish.yml`, which builds every project.
-- **Final release:** squash-merge the update PRs (the repo only allows squash), then `gh release create vX.Y.Z --target <master sha> --generate-notes`. That tags master and publishes.
+- **Final release:** squash-merge the update PRs (the repo only allows squash), then `gh release create -R akash-network/cosmos-omnibus vX.Y.Z --target <master sha> --generate-notes`. That tags master and publishes.
 - **Docs:** after the release, branch `update-docs-vX.Y.Z`, run `bump-omnibus-version.sh` + `document.sh`, then open the PR `Update docs to vX.Y.Z [skip ci]`.
 
 ## CI

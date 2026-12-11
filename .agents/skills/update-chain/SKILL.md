@@ -6,13 +6,15 @@ argument-hint: <project> [version]
 
 # Update a chain
 
+Remotes: `upstream` (akash-network/cosmos-omnibus) is the real repo, `origin` is the fork that branches are pushed to. See "Remotes" in `AGENTS.md`, including how to set `FORK_OWNER`.
+
 Arguments: `<project>` is the directory name (e.g. `akash`, `cosmoshub`). `[version]` is optional; if omitted, find the latest upstream release.
 
 Ask before anything outward-facing (push, PR creation, merging). Everything else can proceed.
 
 ## 1. Preflight
 - `git status --short` must be clean; if not, stop and tell the user.
-- `git fetch origin --tags`
+- `git fetch upstream --tags`
 - Read `<project>/build.yml` with `yq '.services.node.build.args' <project>/build.yml`: note `VERSION`, `REPOSITORY`, `BUILD_METHOD` (default `source`), `BINARY_URL`, `BUILD_PATH`, `GOLANG_VERSION` (default is the `ARG GOLANG_VERSION` in `Dockerfile`).
 
 ## 2. Find the target version
@@ -29,7 +31,7 @@ Ask before anything outward-facing (push, PR creation, merging). Everything else
 
 ## 4. Branch and update
 ```bash
-git switch -c update-<project>-<version> origin/master
+git switch -c update-<project>-<version> upstream/master
 ./update-project-version.sh <project> <old-version> <new-version>
 ```
 The script updates the project's `build.yml`, `deploy.yml`, `docker-compose.yml`, `README.md` and the root README table. For `akash` it also updates the root README generic example, `_templates/*` and `_examples/**`. Then apply any manual edits from step 3.
@@ -51,7 +53,7 @@ Title format is `Update <Name> to <version>`. Reuse the display name from histor
 After the user confirms:
 ```bash
 git push -u origin update-<project>-<version>
-gh pr create --base master --title "Update <Name> to <version>" --body ""
+gh pr create -R akash-network/cosmos-omnibus --base master --head "$FORK_OWNER:$(git branch --show-current)" --title "Update <Name> to <version>" --body ""
 ```
 Do **not** merge the PR. PRs get squash-merged into master at final release time (see `/update-docs`).
 
