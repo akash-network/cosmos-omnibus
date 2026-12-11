@@ -7,7 +7,7 @@
 |Directory|`.fetchd`|
 |ENV namespace|`FETCHD`|
 |Repository|`https://github.com/fetchai/fetchd`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-fetchhub-v0.14.1`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-fetchhub-v0.14.1`|
 
 ## Examples
 

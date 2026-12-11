@@ -1,4 +1,4 @@
-# XPLA
+# CONX
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 |Directory|`.xpla`|
 |ENV namespace|`XPLAD`|
 |Repository|`https://github.com/xpladev/xpla`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.50-xpla-v1.8.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-xpla-v1.8.0`|
 
 ## Examples
 
@@ -16,7 +16,7 @@
 
 ## Chain information
 
-The [Cosmos Chain Registry](https://github.com/cosmos/chain-registry) publishes [up to date chain info](https://raw.githubusercontent.com/cosmos/chain-registry/master/xpla/chain.json) for XPLA.
+The [Cosmos Chain Registry](https://github.com/cosmos/chain-registry) publishes [up to date chain info](https://raw.githubusercontent.com/cosmos/chain-registry/master/xpla/chain.json) for CONX.
 
 This will be used automatically unless overridden with the `CHAIN_JSON` variable (use `0` to disable).
 
@@ -24,7 +24,7 @@ This will be used automatically unless overridden with the `CHAIN_JSON` variable
 
 [Polkachu's Chain Services](https://www.polkachu.com/networks/xpla) make bootstrapping a node extremely easy. They provide live peers, seeds, statesync, addrbooks and pruned snapshots among other features.
 
-The following configuration is available for XPLA nodes. [See the documentation](../README.md#polkachu-services) for more information.
+The following configuration is available for CONX nodes. [See the documentation](../README.md#polkachu-services) for more information.
 
 |Variable|Value|
 |---|---|
@@ -34,4 +34,4 @@ The following configuration is available for XPLA nodes. [See the documentation]
 |`STATESYNC_POLKACHU`|`1`|
 |`ADDRBOOK_POLKACHU`|`1`|
 
-Polkachu also provide pruned snapshots for XPLA. Find the [latest snapshot](https://polkachu.com/tendermint_snapshots/xpla) and apply it using the `SNAPSHOT_URL` variable.
+Polkachu also provide pruned snapshots for CONX. Find the [latest snapshot](https://polkachu.com/tendermint_snapshots/xpla) and apply it using the `SNAPSHOT_URL` variable.
