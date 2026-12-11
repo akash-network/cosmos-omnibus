@@ -1,43 +1,55 @@
 ---
 name: release
-description: Manage the cosmos-omnibus local release branch and release candidates - create/reuse the release branch, merge CI-passing update branches into it, and optionally tag vX.Y.Z-rcN and push the tag to trigger the publish workflow. Use for "merge <update branch> into the release", "cut an rc", "new release candidate", "tag rc".
-argument-hint: [update-branch ...] [rcN]
+description: Publish the final cosmos-omnibus release - squash-merge the update PRs, create the GitHub release (which tags master and publishes images), then bump all docs to the new omnibus version and open the "Update docs to vX [skip ci]" PR. Use for "final release", "publish the release", "release vX.Y.Z", "update docs".
+argument-hint: [version]
 ---
 
-# Release branch and release candidates
-
-This skill does two separate things: merging update branches into the local release branch (steps 1-2), and cutting an RC (steps 3-4). If the user only asked to merge branches, stop after step 2 and offer to cut an RC. If they asked for an RC (e.g. `/release rc2`), do every step and treat the request as confirmation for step 3.
+# Final release
 
 Remotes: `upstream` (akash-network/cosmos-omnibus) is the real repo, `origin` is the fork that branches are pushed to. See "Remotes" in `AGENTS.md`, including how to set `FORK_OWNER`.
 
-Release branches (`release-vX.Y.Z`) are **local only — never push them**. Only tags are pushed. Pushing a `v*` tag triggers `.github/workflows/publish.yml`, which builds and pushes **every** project image as `ghcr.io/akash-network/cosmos-omnibus:<tag>-<project>-<version>` (about 20 minutes).
-
-Tags are lightweight (`git tag <name>`, not `-a`).
+Do this once the RC from `/release-candidate` has been tested. Confirm with the user before each outward-facing step (merging PRs, creating the release, pushing, opening/merging the docs PR).
 
 ## 1. Work out the version
 - `git fetch upstream --tags`
-- Latest final release: `git tag -l 'v*' --sort=-v:refname | grep -v -- '-rc' | head -1`. The next version bumps the patch (e.g. `v1.2.50` → `v1.2.51`) unless the user says otherwise.
-- If local `release-<next>` exists, reuse it. Otherwise create it: `git switch -c release-<next> upstream/master`.
-- If `upstream/master` has moved since the branch was created (e.g. a docs PR merged), it's fine to `git merge upstream/master` into it.
+- Use the argument if given. Otherwise it's the local `release-vX.Y.Z` branch that has no `vX.Y.Z` tag yet. Confirm that at least one `vX.Y.Z-rc*` tag exists; warn if not.
+- The newest rc tag should point at the release branch's `HEAD` (`git tag --points-at release-vX.Y.Z`). If it doesn't, the branch has changed since the last RC and that code hasn't been published or tested. Warn the user and offer `/release-candidate` first.
 
-## 2. Merge update branches
-- If branch names were given as arguments, use them. Otherwise list candidates: local `update-*` branches not yet merged into the release branch (`git branch --no-merged release-<next> --list 'update-*'`), excluding `update-docs-*` and branches whose PR is already merged/closed (`gh pr list -R akash-network/cosmos-omnibus --state all --head <branch>`). Ask the user which to include.
-  - The `--no-merged` list is noisy. Old update branches were squash-merged into master, so git never sees them as merged and they stay in the list forever. The PR-state filter is what weeds them out. An older version of a chain whose newer update is already in the release branch can be ignored too.
-- Only merge branches whose PR CI has passed (`gh pr checks <pr> -R akash-network/cosmos-omnibus`). If it's still running or failing, tell the user and leave that branch out.
-- `git merge --no-ff <branch>` for each (keep git's default message).
+## 2. Squash-merge the update PRs
+- Update branches in the release: `git log --merges --format=%s upstream/master..release-vX.Y.Z`. Messages look like `Merge branch 'update-akash-v2.4.0' into release-…` or `Merge remote-tracking branch 'origin/update-akash-v2.4.0' into release-…`; ignore the `upstream/master` merges.
+- For each, find its open PR: `gh pr list -R akash-network/cosmos-omnibus --head <branch> --state open --json number,title`. Check CI: `gh pr checks -R akash-network/cosmos-omnibus <number>`.
+- Also list open chain-update PRs that are *not* in the release branch (see step 2 of `/release-candidate`). They weren't in any RC, so they aren't released now. Mention them so the user knows.
+- Show the list and confirm, then merge them in the order they were merged into the release branch:
+  `gh pr merge -R akash-network/cosmos-omnibus <number> --squash` (the repo only allows squash merges; the default squash title `Update X to vY (#N)` is what we want).
+- Stop if any merge fails (e.g. conflict) and tell the user.
 
-## 3. Tag and push (confirm first)
-- Next RC number: count existing `git tag -l '<next>-rc*'` and add 1.
-- Unless the user already asked for this RC, show them: the tag name, the chains included (`git log --oneline upstream/master..release-<next> --no-merges`), and that pushing will publish images.
-- Then:
+## 3. Create the GitHub release (confirm first)
+This creates the `vX.Y.Z` tag on master, which triggers the publish workflow for the final images.
 ```bash
-git tag <next>-rcN
-git push upstream <next>-rcN
+git fetch upstream
+gh release create -R akash-network/cosmos-omnibus vX.Y.Z --target "$(git rev-parse upstream/master)" --title vX.Y.Z --generate-notes
 ```
+Show the release URL. Notes are GitHub's auto-generated "What's Changed" list. Don't hand-write them unless asked. RC tags never get GitHub releases.
 
-## 4. Follow the publish run
-- `gh run list -R akash-network/cosmos-omnibus --workflow publish.yml --limit 1` to get the run ID, then watch it in the background (`gh run watch -R akash-network/cosmos-omnibus <id> --exit-status`).
-- When it finishes, report success/failure. On failure, show the failed jobs (`gh run view -R akash-network/cosmos-omnibus <id> --log-failed`, trimmed to the relevant error).
-- List the RC images for the updated chains so the user can test them, e.g. `ghcr.io/akash-network/cosmos-omnibus:v1.2.51-rc1-akash-v2.4.0` (version comes from each project's `build.yml`).
+Start watching the publish run in the background (`gh run list -R akash-network/cosmos-omnibus --workflow publish.yml --limit 1`, then `gh run watch -R akash-network/cosmos-omnibus <id> --exit-status`) and report when it finishes.
 
-When testing is done, the next step is `/update-docs` to publish the final release.
+## 4. Docs branch
+```bash
+git switch -c update-docs-vX.Y.Z upstream/master
+./bump-omnibus-version.sh vX.Y.Z
+./document.sh
+```
+- `bump-omnibus-version.sh` updates `OMNIBUS_IMAGE` in `document.sh` and every `cosmos-omnibus:<old>-` image reference (root README, `_templates`, `_examples`, project docs). It fails if any old references remain.
+- `document.sh` regenerates every project's `README.md`, `deploy.yml` and `docker-compose.yml` from `build.yml`, the Cosmos chain registry and the Polkachu API. It needs `yq`, `jq` and network access, and takes a few minutes, so run it in the background. Pass on its warnings (`Chain JSON not found`, `Chain is not live`, `Polkachu chain not found`) without trying to fix them.
+- Check `git diff --stat`. Normally the only change is the version (about 200 files, insertions equal deletions). Point out any content changes beyond the version (from chain registry or Polkachu data) so the user can eyeball them.
+
+## 5. Commit and PR (confirm first)
+```bash
+git commit -am "Update docs to vX.Y.Z [skip ci]"
+git push -u origin update-docs-vX.Y.Z
+gh pr create -R akash-network/cosmos-omnibus --base master --head "${FORK_OWNER}:$(git branch --show-current)" --title "Update docs to vX.Y.Z [skip ci]" --body ""
+```
+Ask whether to squash-merge it now (`gh pr merge -R akash-network/cosmos-omnibus <number> --squash`). `[skip ci]` means there are no checks to wait for.
+
+## 6. Wrap up
+Report the release URL, the docs PR URL and publish status. The local `release-vX.Y.Z` branch can be kept or deleted. Ask, don't delete by default.

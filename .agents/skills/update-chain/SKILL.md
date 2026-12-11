@@ -1,6 +1,6 @@
 ---
 name: update-chain
-description: Update a cosmos-omnibus chain/project to a new upstream version - finds the latest release, checks Go/binary requirements, runs update-project-version.sh, commits, opens the PR and waits for CI before handing off to /release. Use for "update <chain>", "bump <chain> to vX", "new <chain> release".
+description: Update a cosmos-omnibus chain/project to a new upstream version - finds the latest release, checks Go/binary requirements, runs update-project-version.sh, commits, opens the PR and waits for its CI to pass. Use for "update <chain>", "bump <chain> to vX", "new <chain> release".
 argument-hint: <project> [version]
 ---
 
@@ -55,7 +55,7 @@ After the user confirms:
 git push -u origin update-<project>-<version>
 gh pr create -R akash-network/cosmos-omnibus --base master --head "${FORK_OWNER}:$(git branch --show-current)" --title "Update <Name> to <version>" --body ""
 ```
-Do **not** merge the PR. PRs get squash-merged into master at final release time (see `/update-docs`).
+Do **not** merge the PR. PRs get squash-merged into master at final release time (see `/release`).
 
 ## 8. Wait for CI
 `test.yml` builds and version-checks the changed project on the PR. Watch it in the background:
@@ -64,6 +64,6 @@ gh pr checks <pr-number> -R akash-network/cosmos-omnibus --watch --interval 30
 ```
 The checks can take a few seconds to register after the PR opens. If `build (<project>)` fails, show the relevant error from `gh run view -R akash-network/cosmos-omnibus <run-id> --log-failed`, fix it on the update branch and push again.
 
-Don't touch the release branch from this skill. Once CI is green, run `/release <update-branch>` to merge the branch into the local release branch. That skill also handles tagging an RC, which needs separate confirmation.
+Don't touch the release branch from this skill. `/release-candidate` picks up every open update PR whose CI has passed.
 
-Finish by telling the user the PR URL and the CI result.
+Finish by telling the user the PR URL and the CI result. The next step is either another `/update-chain`, or `/release-candidate` once all the chains for this release are ready.
