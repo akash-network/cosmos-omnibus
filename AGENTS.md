@@ -29,6 +29,7 @@ Skills in `.agents/skills/` cover each stage: `update-chain` (one chain → PR, 
 - **Release branches:** `release-vX.Y.Z` are local only and never pushed.
 - **RCs:** `/release-candidate` continues the open release branch, or starts one by bumping the patch of the latest release. It merges every open chain-update PR with passing CI into it (`--no-ff`). Then it pushes a lightweight tag `vX.Y.Z-rcN`, only the tag. Any `v*` tag push runs `publish.yml`, which builds every project. After publish, each PR's description gets a `Pre-release image:` line with its `vX.Y.Z-rcN-<project>-<version>` image, which is replaced on each new RC.
 - **Final release (`/release`):** squash-merge the update PRs (the repo only allows squash), then `gh release create -R akash-network/cosmos-omnibus vX.Y.Z --target <master sha> --generate-notes`. That tags master and publishes.
+- **Removing a chain:** when the chain registry marks a chain `killed` (`document.sh` warns `Chain is not live (killed)`), open one PR per chain. Use branch `remove-<project>` from `upstream/master`, delete the `<project>/` directory and its row in the root README table, commit `Remove <Name>`, and give the PR the body `<Name> is marked as killed in the [Cosmos chain registry](https://github.com/cosmos/chain-registry/blob/master/<project>/chain.json).` Removal PRs aren't part of an RC.
 - **Docs:** after the release, branch `update-docs-vX.Y.Z`, run `bump-omnibus-version.sh` + `document.sh`, then open the PR `Update docs to vX.Y.Z [skip ci]`.
 
 ## CI

@@ -4,6 +4,30 @@ set -e
 
 OMNIBUS_IMAGE="cosmos-omnibus:v1.2.51"
 
+# Fetch a chain from the Polkachu API, waiting out rate limits (HTTP 429).
+# Prints the JSON body, or fails if the API doesn't return JSON.
+polkachu_chain() {
+  local url="https://polkachu.com/api/v2/chains/$1"
+  local headers body status wait attempt
+  headers=$(mktemp)
+  for attempt in 1 2 3 4 5 6; do
+    body=$(curl -Ls -D "$headers" -w '\n%{http_code}' "$url")
+    status="${body##*$'\n'}"
+    body="${body%$'\n'*}"
+    [ "$status" != "429" ] && break
+    wait=$(grep -i '^retry-after:' "$headers" | tr -dc '0-9')
+    wait="${wait:-30}"
+    echo "Polkachu rate limited, retrying in $((wait + 1))s" >&2
+    sleep $((wait + 1))
+  done
+  rm -f "$headers"
+  if ! echo "$body" | jq -e . >/dev/null 2>&1; then
+    echo "Polkachu API returned HTTP $status with a non-JSON body for $1" >&2
+    return 1
+  fi
+  echo "$body"
+}
+
 if [ "$#" -gt 0 ]; then
   DIRS="$@"
 else
@@ -48,7 +72,7 @@ for dir in $DIRS; do
 
   POLKACHU_CHAIN_ID=$(yq '.services.node.build.args.POLKACHU_CHAIN_ID // ""' $dir/build.yml)
   POLKACHU_CHAIN_ID="${POLKACHU_CHAIN_ID:-$PROJECT}"
-  POLKACHU_CHAIN=`curl -Ls https://polkachu.com/api/v2/chains/$POLKACHU_CHAIN_ID | jq .`
+  POLKACHU_CHAIN=$(polkachu_chain "$POLKACHU_CHAIN_ID")
   POLKACHU_SUCCESS=$(echo $POLKACHU_CHAIN | jq -r '.success')
   if [ $POLKACHU_SUCCESS = false ]; then
     echo "${PROJECT}: Polkachu chain not found"
