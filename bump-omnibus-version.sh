@@ -12,6 +12,14 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
+# In-place sed that works with both GNU (Linux) and BSD (macOS) sed, which disagree on `-i`.
+# Usage: sed_inplace [sed args...] <file>
+sed_inplace() {
+  local file="${!#}"
+  sed -i.bak "$@"
+  rm -f "$file.bak"
+}
+
 NEW_VERSION="${1:-}"
 if [[ -z "$NEW_VERSION" ]]; then
   echo "Usage: $0 <new-version>"
@@ -36,12 +44,12 @@ echo "🔍 Bumping omnibus $OLD_VERSION → $NEW_VERSION"
 
 OLD_ESCAPED="${OLD_VERSION//./\\.}"
 
-sed -i '' "s/^OMNIBUS_IMAGE=\"cosmos-omnibus:${OLD_ESCAPED}\"/OMNIBUS_IMAGE=\"cosmos-omnibus:${NEW_VERSION}\"/" document.sh
+sed_inplace "s/^OMNIBUS_IMAGE=\"cosmos-omnibus:${OLD_ESCAPED}\"/OMNIBUS_IMAGE=\"cosmos-omnibus:${NEW_VERSION}\"/" document.sh
 echo "   ✓ document.sh"
 
 COUNT=0
 while IFS= read -r file; do
-  sed -i '' "s/cosmos-omnibus:${OLD_ESCAPED}-/cosmos-omnibus:${NEW_VERSION}-/g" "$file"
+  sed_inplace "s/cosmos-omnibus:${OLD_ESCAPED}-/cosmos-omnibus:${NEW_VERSION}-/g" "$file"
   COUNT=$((COUNT + 1))
 done < <(git grep -lF "cosmos-omnibus:${OLD_VERSION}-" -- . ':!*.sh')
 

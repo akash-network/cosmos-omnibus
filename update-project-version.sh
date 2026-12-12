@@ -32,6 +32,14 @@ fi
 OLD_ESCAPED="$(echo "$OLD_VERSION" | sed 's/\./\\./g')"
 NEW_ESCAPED="$NEW_VERSION"
 
+# In-place sed that works with both GNU (Linux) and BSD (macOS) sed, which disagree on `-i`.
+# Usage: sed_inplace [sed args...] <file>
+sed_inplace() {
+  local file="${!#}"
+  sed -i.bak "$@"
+  rm -f "$file.bak"
+}
+
 # Track temp files and success status - MUST be before trap
 declare -a TEMP_FILES=()
 declare -a ORIGINAL_FILES=()
@@ -72,8 +80,7 @@ safe_sed() {
   cp "$file" "$temp_file"
 
   for cmd in "${commands[@]}"; do
-    # macOS compatible sed (needs backup extension, use empty string)
-    sed -i '' "$cmd" "$temp_file"
+    sed_inplace "$cmd" "$temp_file"
   done
 
   # Check if replacement happened
@@ -104,7 +111,7 @@ if [[ -f "$PROJECT_DIR/deploy.yml" ]]; then
   cp "$PROJECT_DIR/deploy.yml" "$temp_deploy"
   
   if grep -q "image:" "$temp_deploy"; then
-    sed -i '' -E "/image:[[:space:]]*ghcr\\.io/s|$OLD_ESCAPED|$NEW_ESCAPED|g" "$temp_deploy"
+    sed_inplace -E "/image:[[:space:]]*ghcr\\.io/s|$OLD_ESCAPED|$NEW_ESCAPED|g" "$temp_deploy"
     
     if grep -q "$NEW_VERSION" "$temp_deploy" 2>/dev/null; then
       echo "   ✓ Staged: deploy.yml"
@@ -128,7 +135,7 @@ if [[ -f "$PROJECT_DIR/docker-compose.yml" ]]; then
   cp "$PROJECT_DIR/docker-compose.yml" "$temp_compose"
   
   if grep -q "image:" "$temp_compose"; then
-    sed -i '' -E "/image:[[:space:]]*ghcr\\.io/s|$OLD_ESCAPED|$NEW_ESCAPED|g" "$temp_compose"
+    sed_inplace -E "/image:[[:space:]]*ghcr\\.io/s|$OLD_ESCAPED|$NEW_ESCAPED|g" "$temp_compose"
     
     if grep -q "$NEW_VERSION" "$temp_compose" 2>/dev/null; then
       echo "   ✓ Staged: docker-compose.yml"
@@ -152,10 +159,10 @@ if [[ -f "$PROJECT_DIR/README.md" ]]; then
   cp "$PROJECT_DIR/README.md" "$temp_readme"
   
   # Update Version field in markdown table
-  sed -i '' "s/|[[:space:]]*Version[[:space:]]*|[[:space:]]*\`${OLD_ESCAPED}\`/|Version|\`${NEW_VERSION}\`/" "$temp_readme"
+  sed_inplace "s/|[[:space:]]*Version[[:space:]]*|[[:space:]]*\`${OLD_ESCAPED}\`/|Version|\`${NEW_VERSION}\`/" "$temp_readme"
   
   # Update Image field - matches the pattern and replaces the version at the end
-  sed -i '' "s/\(ghcr\.io\/akash-network\/cosmos-omnibus:v[0-9.]*-${PROJECT_NAME}-\)${OLD_ESCAPED}/\1${NEW_VERSION}/g" "$temp_readme"
+  sed_inplace "s/\(ghcr\.io\/akash-network\/cosmos-omnibus:v[0-9.]*-${PROJECT_NAME}-\)${OLD_ESCAPED}/\1${NEW_VERSION}/g" "$temp_readme"
   
   # Check if both updates happened
   if grep -q "|Version|\`${NEW_VERSION}\`" "$temp_readme" && grep -q "${PROJECT_NAME}-${NEW_VERSION}" "$temp_readme"; then

@@ -13,9 +13,10 @@ Docker images and Akash/Docker Compose examples for running Cosmos SDK nodes. On
 `ghcr.io/akash-network/cosmos-omnibus:<omnibus-version>-<project>-<project-version>`, e.g. `v1.2.50-akash-v2.3.0`. The omnibus version in docs comes from `OMNIBUS_IMAGE` in `document.sh`.
 
 ## Scripts
-- `./update-project-version.sh <project> <old> <new>` bumps one chain's version everywhere (including Akash-wide refs). Uses macOS `sed -i ''`.
+- `./update-project-version.sh <project> <old> <new>` bumps one chain's version everywhere (including Akash-wide refs).
 - `./bump-omnibus-version.sh <vX.Y.Z>` bumps the omnibus version in `document.sh` and every image reference.
-- `./document.sh [dirs…]` regenerates project docs (needs `yq`, `jq`, network).
+- `./document.sh [dirs…]` regenerates project docs (needs `jq`, network, and [mikefarah's `yq` v4](https://github.com/mikefarah/yq), not the Python `yq` some Linux distros ship).
+- Scripts run on both macOS and Linux, so use `sed_inplace` (not `sed -i`) for in-place edits.
 
 ## Remotes
 - `upstream` is `akash-network/cosmos-omnibus`, the real repo. Base branches on `upstream/master` and push tags here. Releases, PRs and Actions runs live here, so pass `-R akash-network/cosmos-omnibus` to `gh`; no default repo is set.
