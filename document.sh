@@ -4,6 +4,13 @@ set -e
 
 OMNIBUS_IMAGE="cosmos-omnibus:v1.2.51"
 
+# Needs mikefarah's Go yq v4 (https://github.com/mikefarah/yq). Some Linux distros ship a
+# different Python `yq` (a jq wrapper) under the same name, which quotes strings and has no `-i`.
+if ! yq --version 2>&1 | grep -q 'mikefarah'; then
+  echo "document.sh needs mikefarah's yq v4 (https://github.com/mikefarah/yq), found: $(yq --version 2>&1 || echo 'none')" >&2
+  exit 1
+fi
+
 # Fetch a chain from the Polkachu API, waiting out rate limits (HTTP 429).
 # Prints the JSON body, or fails if the API doesn't return JSON.
 polkachu_chain() {
