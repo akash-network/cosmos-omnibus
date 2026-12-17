@@ -5,9 +5,9 @@ services:
       args:
         PROJECT: osmosis
         PROJECT_BIN: osmosisd
-        VERSION: v32.0.4
+        VERSION: v33.0.0
         REPOSITORY: https://github.com/osmosis-labs/osmosis
-        GOLANG_VERSION: 1.25
+        GOLANG_VERSION: 1.26
         DEBIAN_VERSION: bookworm
     ports:
       - '26656:26656'
