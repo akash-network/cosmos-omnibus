@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-|Version|`v32.0.4`|
+|Version|`v33.0.0`|
 |Binary|`osmosisd`|
 |Directory|`.osmosisd`|
 |ENV namespace|`OSMOSISD`|
 |Repository|`https://github.com/osmosis-labs/osmosis`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-osmosis-v32.0.4`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-osmosis-v33.0.0`|
 
 ## Examples
 
