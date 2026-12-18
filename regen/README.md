@@ -7,7 +7,7 @@
 |Directory|`.regen`|
 |ENV namespace|`REGEN`|
 |Repository|`https://github.com/regen-network/regen-ledger`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-regen-v7.5.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-regen-v7.5.0`|
 
 ## Examples
 
