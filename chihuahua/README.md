@@ -7,7 +7,7 @@
 |Directory|`.chihuahuad`|
 |ENV namespace|`CHIHUAHUAD`|
 |Repository|`https://github.com/ChihuahuaChain/chihuahua`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-chihuahua-v9.0.6`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-chihuahua-v9.0.6`|
 
 ## Examples
 
