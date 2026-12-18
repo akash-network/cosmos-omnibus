@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-|Version|`v8.0.0`|
+|Version|`v8.1.0`|
 |Binary|`txd`|
 |Directory|`.core/coreum-mainnet-1`|
 |ENV namespace|`TXD`|
 |Repository|`https://github.com/tokenize-x/tx-chain`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-coreum-v8.0.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.51-coreum-v8.1.0`|
 
 ## Examples
 
