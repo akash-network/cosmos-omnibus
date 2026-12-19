@@ -10,7 +10,7 @@ Remotes: `upstream` (akash-network/cosmos-omnibus) is the real repo, `origin` is
 
 Arguments: `<project>` is the directory name (e.g. `akash`, `cosmoshub`). `[version]` is optional; if omitted, find the latest upstream release.
 
-Ask before anything outward-facing (push, PR creation, merging). Everything else can proceed.
+Confirm once: after steps 2–3, show the user the current → target version and the release-notes/build summary, and ask them to confirm. Once they confirm, carry out steps 4–8 (branch, update, commit, push, open the PR, wait for CI, push CI fixes to the update branch) without asking again. Still stop and ask if something unexpected comes up: the binary URL isn't found, the asset name changed in an unclear way, the diff isn't the expected size, or `update-project-version.sh` fails. Never merge the PR.
 
 ## 1. Preflight
 - `git status --short` must be clean; if not, stop and tell the user.
@@ -28,6 +28,7 @@ Ask before anything outward-facing (push, PR creation, merging). Everything else
   `gh api "repos/owner/repo/contents/<BUILD_PATH>/go.mod?ref=<tag>" -H "Accept: application/vnd.github.raw"`
   Compare the `go` directive's major.minor with `GOLANG_VERSION`. The `go` directive is the minimum required version and is what decides this. The `toolchain` line is only upstream's preferred compiler: the official `golang` build image sets `GOTOOLCHAIN=local`, so it is not enforced. Mention it to the user if it's newer, but don't bump for it. If upstream needs newer Go, set `GOLANG_VERSION: "<major.minor>"` in `<project>/build.yml` (add the arg if it was relying on the Dockerfile default and the default is too old).
 - **Binary builds:** compute the new `BINARY_URL` (old URL with the version swapped) and check it exists: `curl -sIL -o /dev/null -w '%{http_code}' <url>` should be `200`. If the asset name changed, find the right one from the release assets and update `BINARY_URL`/`BINARY_ZIP_PATH` by hand after the script runs.
+- **Confirm with the user** (the only checkpoint): current → target version, any Go bump, and the release-note flags from step 2. After they confirm, run the rest of the skill through to the PR and CI without further prompts.
 
 ## 4. Branch and update
 ```bash
@@ -49,8 +50,8 @@ Run it in the background; it can take a long time.
 ## 6. Commit
 Title format is `Update <Name> to <version>`. Reuse the display name from history: `git log -1 --format=%s -- <project>/build.yml` (e.g. `CosmosHub`, `Akash`, `Tx` for coreum). Commit everything as one commit.
 
-## 7. Push and PR (confirm first)
-After the user confirms:
+## 7. Push and PR
+No further confirmation needed. The user already confirmed the version in step 3:
 ```bash
 git push -u origin update-<project>-<version>
 gh pr create -R akash-network/cosmos-omnibus --base master --head "${FORK_OWNER}:$(git branch --show-current)" --title "Update <Name> to <version>" --body ""
@@ -62,7 +63,7 @@ Do **not** merge the PR. PRs get squash-merged into master at final release time
 ```bash
 gh pr checks <pr-number> -R akash-network/cosmos-omnibus --watch --interval 30
 ```
-The checks can take a few seconds to register after the PR opens. If `build (<project>)` fails, show the relevant error from `gh run view -R akash-network/cosmos-omnibus <run-id> --log-failed`, fix it on the update branch and push again.
+The checks can take a few seconds to register after the PR opens. If `build (<project>)` fails, show the relevant error from `gh run view -R akash-network/cosmos-omnibus <run-id> --log-failed`, fix it on the update branch, commit and push again without asking, then tell the user what you changed.
 
 Don't touch the release branch from this skill. `/release-candidate` picks up every open update PR whose CI has passed.
 
