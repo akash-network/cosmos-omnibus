@@ -7,7 +7,7 @@
 |Directory|`.gaia`|
 |ENV namespace|`GAIAD`|
 |Repository|`https://github.com/cosmos/gaia`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-cosmoshub-v29.1.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-cosmoshub-v29.1.0`|
 
 ## Examples
 

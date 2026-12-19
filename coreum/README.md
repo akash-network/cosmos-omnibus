@@ -7,7 +7,7 @@
 |Directory|`.core/coreum-mainnet-1`|
 |ENV namespace|`TXD`|
 |Repository|`https://github.com/tokenize-x/tx-chain`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-coreum-v8.1.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-coreum-v8.1.0`|
 
 ## Examples
 

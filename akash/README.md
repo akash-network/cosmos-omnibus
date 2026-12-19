@@ -7,7 +7,7 @@
 |Directory|`.akash`|
 |ENV namespace|`AKASH`|
 |Repository|`https://github.com/akash-network/node`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-akash-v2.4.1`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-akash-v2.4.1`|
 
 ## Examples
 

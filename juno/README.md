@@ -7,7 +7,7 @@
 |Directory|`.juno`|
 |ENV namespace|`JUNOD`|
 |Repository|`https://github.com/CosmosContracts/juno`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-juno-v31.1.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-juno-v31.1.0`|
 
 ## Examples
 

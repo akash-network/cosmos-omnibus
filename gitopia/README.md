@@ -7,7 +7,7 @@
 |Directory|`.gitopia`|
 |ENV namespace|`GITOPIAD`|
 |Repository|`https://github.com/gitopia/gitopia`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-gitopia-v5.1.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-gitopia-v5.1.0`|
 
 ## Examples
 

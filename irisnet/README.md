@@ -7,7 +7,7 @@
 |Directory|`.iris`|
 |ENV namespace|`IRIS`|
 |Repository|`https://github.com/irisnet/irishub`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-irisnet-v3.1.1`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-irisnet-v3.1.1`|
 
 ## Examples
 
