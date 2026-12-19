@@ -81,7 +81,7 @@ tagged with the form `$COSMOS_OMNIBUS_VERSION-$PROJECT-$PROJECT_VERSION`.
 |[intento](https://github.com/trstlabs/intento)|`v1.1.0-hotfix.13`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-intento-v1.1.0-hotfix.13`|[Example](./intento)|
 |[irisnet](https://github.com/irisnet/irishub)|`v3.1.1`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-irisnet-v3.1.1`|[Example](./irisnet)|
 |[jackal](https://github.com/JackalLabs/canine-chain)|`v5.1.2`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-jackal-v5.1.2`|[Example](./jackal)|
-|[juno](https://github.com/CosmosContracts/Juno)|`v30.0.0`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-juno-v30.0.0`|[Example](./juno)|
+|[juno](https://github.com/CosmosContracts/Juno)|`v31.1.0`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-juno-v31.1.0`|[Example](./juno)|
 |[kava](https://github.com/Kava-Labs/kava)|`v0.25.0`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-kava-v0.25.0`|[Example](./kava)|
 |[konstellation](https://github.com/konstellation/konstellation)|`v0.5.0`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-konstellation-v0.5.0`|[Example](./konstellation)|
 |[kujira](https://github.com/Team-Kujira/core)|`v2.0.0`|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-kujira-v2.0.0`|[Example](./kujira)|

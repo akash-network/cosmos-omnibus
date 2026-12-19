@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-|Version|`v30.0.0`|
+|Version|`v31.1.0`|
 |Binary|`junod`|
 |Directory|`.juno`|
 |ENV namespace|`JUNOD`|
 |Repository|`https://github.com/CosmosContracts/juno`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-juno-v30.0.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-juno-v31.1.0`|
 
 ## Examples
 
