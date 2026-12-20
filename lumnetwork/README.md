@@ -7,7 +7,7 @@
 |Directory|`.lumd`|
 |ENV namespace|`LUMD`|
 |Repository|`https://github.com/lum-network/chain`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-lumnetwork-v1.6.7`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-lumnetwork-v1.6.7`|
 
 ## Examples
 

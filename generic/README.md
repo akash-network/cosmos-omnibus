@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-generic`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-generic`|
 
 ## Examples
 

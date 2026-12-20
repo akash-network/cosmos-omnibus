@@ -7,7 +7,7 @@
 |Directory|`.passage`|
 |ENV namespace|`PASSAGE`|
 |Repository|`https://github.com/envadiv/Passage3D`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-passage-v4.1.0`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-passage-v4.1.0`|
 
 ## Examples
 

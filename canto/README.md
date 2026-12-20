@@ -7,7 +7,7 @@
 |Directory|`.cantod`|
 |ENV namespace|`CANTOD`|
 |Repository|`https://github.com/Canto-Network/Canto`|
-|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.52-canto-v8.1.1`|
+|Image|`ghcr.io/akash-network/cosmos-omnibus:v1.2.53-canto-v8.1.1`|
 
 ## Examples
 

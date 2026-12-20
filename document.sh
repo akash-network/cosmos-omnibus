@@ -2,7 +2,7 @@
 
 set -e
 
-OMNIBUS_IMAGE="cosmos-omnibus:v1.2.52"
+OMNIBUS_IMAGE="cosmos-omnibus:v1.2.53"
 
 # Needs mikefarah's Go yq v4 (https://github.com/mikefarah/yq). Some Linux distros ship a
 # different Python `yq` (a jq wrapper) under the same name, which quotes strings and has no `-i`.

@@ -67,7 +67,7 @@ Read the body (`gh pr view <number> -R akash-network/cosmos-omnibus --json body 
 
 The line format is:
 ```
-Pre-release image: `ghcr.io/akash-network/cosmos-omnibus:v1.2.52-rc2-osmosis-v32.0.4`
+Pre-release image: `ghcr.io/akash-network/cosmos-omnibus:v1.2.53-rc2-osmosis-v32.0.4`
 ```
 Write it back with `gh pr edit <number> -R akash-network/cosmos-omnibus --body-file <file>`.
 
